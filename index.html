@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de Ventas e Inventario</title>
+<meta name="description" content="Sistema web de ventas e inventario para una distribuidora farmacéutica con varias sucursales.">
+<style>
+  :root{--fondo:#f6f7f9;--tarjeta:#fff;--texto:#1d2330;--suave:#5b6474;--acento:#1f5fbf;--borde:#e3e6eb}
+  @media (prefers-color-scheme: dark){:root{--fondo:#12151b;--tarjeta:#1b2029;--texto:#e7eaf0;--suave:#a3abb9;--acento:#6ea8ff;--borde:#2b313c}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.6}
+  header{background:var(--acento);color:#fff;padding:56px 16px 48px;text-align:center}
+  header h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.6rem)}
+  header p{margin:0 auto;max-width:640px;opacity:.92}
+  nav{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;padding:14px 16px;background:var(--tarjeta);border-bottom:1px solid var(--borde);position:sticky;top:0}
+  nav a{color:var(--acento);text-decoration:none;font-weight:600;font-size:.95rem}
+  main{max-width:900px;margin:0 auto;padding:24px 16px 56px}
+  section{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:22px 24px;margin:18px 0}
+  h2{margin-top:0;font-size:1.35rem}
+  .modulos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}
+  .modulo{border:1px solid var(--borde);border-radius:10px;padding:14px}
+  .modulo h3{margin:0 0 4px;font-size:1.02rem}
+  .modulo p{margin:0;color:var(--suave);font-size:.93rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+  .chips li{border:1px solid var(--borde);border-radius:999px;padding:4px 12px;font-size:.92rem}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--borde);vertical-align:top}
+  .estado{font-weight:600;white-space:nowrap}
+  footer{text-align:center;color:var(--suave);font-size:.9rem;padding:0 16px 32px}
+  a{color:var(--acento)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sistema de Ventas e Inventario</h1>
+  <p>Sistema web para una distribuidora farmacéutica con casa matriz y varias sucursales: ventas, inventario, compras, preventistas, caja y reportes en un solo lugar.</p>
+</header>
+
+<nav>
+  <a href="#problema">Problema</a>
+  <a href="#objetivos">Objetivos</a>
+  <a href="#modulos">Módulos</a>
+  <a href="#tecnologias">Tecnologías</a>
+  <a href="#avance">Avance</a>
+  <a href="#repositorio">Repositorio</a>
+</nav>
+
+<main>
+  <section id="problema">
+    <h2>Problema</h2>
+    <p>Una distribuidora de productos farmacéuticos trabaja con una casa matriz, varias farmacias propias y vendedores que visitan farmacias clientes (preventistas). Las ventas, el stock de cada sucursal, los pedidos a la matriz y el dinero cobrado se controlaban por separado, lo que causaba diferencias de inventario, pedidos perdidos y cuentas difíciles de cuadrar.</p>
+  </section>
+
+  <section id="objetivos">
+    <h2>Objetivos</h2>
+    <p><strong>General:</strong> desarrollar un sistema web que centralice las ventas, el inventario y la operación de todas las sucursales de la distribuidora.</p>
+    <ul>
+      <li>Registrar ventas de mostrador y ventas mayoristas de preventistas.</li>
+      <li>Controlar el stock por sucursal con su historial de movimientos (kardex).</li>
+      <li>Gestionar compras, traspasos y devoluciones entre la matriz y las sucursales.</li>
+      <li>Controlar la caja de cada turno con su arqueo.</li>
+      <li>Dar acceso a cada usuario según su rol.</li>
+      <li>Generar reportes y documentos en PDF y Excel.</li>
+    </ul>
+  </section>
+
+  <section id="modulos">
+    <h2>Módulos del sistema</h2>
+    <div class="modulos">
+      <div class="modulo"><h3>Ventas</h3><p>Venta de mostrador con nota de venta, tickets, cupones y promociones.</p></div>
+      <div class="modulo"><h3>Preventa</h3><p>Proformas, cotizaciones y pedidos de los preventistas, con aprobación de la matriz.</p></div>
+      <div class="modulo"><h3>Inventario</h3><p>Productos, laboratorios, stock por sucursal, vencimientos, kardex e inventario físico.</p></div>
+      <div class="modulo"><h3>Compras</h3><p>Órdenes de compra por laboratorio y cuentas por pagar en cuotas.</p></div>
+      <div class="modulo"><h3>Traspasos y devoluciones</h3><p>Envío de mercadería entre sucursales y devoluciones a la matriz.</p></div>
+      <div class="modulo"><h3>Clientes y rutas</h3><p>Farmacias clientes, zonas, rutas de visita y verificación de clientes.</p></div>
+      <div class="modulo"><h3>Despacho y cobros</h3><p>Entrega de pedidos, cobros en la entrega y rendición del dinero a la administración.</p></div>
+      <div class="modulo"><h3>Caja</h3><p>Apertura y cierre de turnos, arqueo y recepción de recaudaciones.</p></div>
+      <div class="modulo"><h3>Reportes</h3><p>Ventas, inventario, compras, traspasos y ganancias, con filtros y exportación a PDF y Excel.</p></div>
+      <div class="modulo"><h3>Usuarios y permisos</h3><p>Roles (administrador, bodeguero, compras, farmacia, preventista, etc.) con permisos por usuario.</p></div>
+      <div class="modulo"><h3>Contabilidad</h3><p>Plan de cuentas y libro diario con asientos automáticos.</p></div>
+      <div class="modulo"><h3>Soporte</h3><p>Tickets de soporte con capturas y notificaciones.</p></div>
+    </div>
+  </section>
+
+  <section id="tecnologias">
+    <h2>Tecnologías</h2>
+    <ul class="chips">
+      <li>PHP 8</li><li>MySQL</li><li>Arquitectura MVC</li><li>JavaScript</li><li>Bulma CSS</li>
+      <li>SweetAlert2</li><li>FPDF</li><li>PhpSpreadsheet</li><li>Git y GitHub</li>
+    </ul>
+  </section>
+
+  <section id="avance">
+    <h2>Avance</h2>
+    <table>
+      <thead><tr><th>Etapa</th><th>Contenido</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>1. Análisis</td><td>Requerimientos, roles de usuario y procesos de la distribuidora.</td><td class="estado">✔ Hecho</td></tr>
+        <tr><td>2. Diseño</td><td>Base de datos y estructura MVC.</td><td class="estado">✔ Hecho</td></tr>
+        <tr><td>3. Desarrollo</td><td>Módulos de ventas, inventario, compras, preventa, caja y reportes.</td><td class="estado">✔ Hecho</td></tr>
+        <tr><td>4. Pruebas</td><td>Pruebas de cada módulo con usuarios reales.</td><td class="estado">◐ En curso</td></tr>
+        <tr><td>5. Presentación</td><td>Documentación y presentación final.</td><td class="estado">○ Pendiente</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="repositorio">
+    <h2>Repositorio</h2>
+    <p>El código fuente está en GitHub: <a href="https://github.com/faramosv/sistema-ventas">faramosv/sistema-ventas</a> (repositorio privado, con acceso para el docente).</p>
+  </section>
+</main>
+
+<footer>Proyecto de <a href="https://github.com/faramosv">faramosv</a> · 2026</footer>
+</body>
+</html>
