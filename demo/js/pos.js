@@ -1,70 +1,19 @@
-// Demo del punto de venta, sin base de datos.
-// Todo vive en memoria: productos de ejemplo, carrito, ventas y cotizaciones de la sesión.
-// Modos: "venta" (descuenta stock y cobra) y "cotizacion" (no descuenta stock ni cobra).
+// Punto de venta: modos "venta" (exige turno abierto, descuenta stock por kardex y cobra)
+// y "cotizacion" (no descuenta stock ni cobra; exige farmacia).
 (function () {
   'use strict';
+  const D = window.Demo;
+  const { $, moneda, num, r2, esc, sinAcentos, alerta, toast } = D;
 
-  // ---- Catálogo de ejemplo (productos y laboratorios ficticios) ----------
-  // [código, nombre, genérico, laboratorio, stock, meses hasta vencer, precio, ubicación]
-  const CATALOGO = [
-    ['7700010', 'Paracetamol 500 mg x 10 comp.', 'Paracetamol', 'Laboratorio Alfa', 48, 18, 5.00, 'A-1'],
-    ['7700011', 'Paracetamol jarabe 120 mg/5 ml 60 ml', 'Paracetamol', 'Laboratorio Alfa', 15, 2, 14.50, 'A-1'],
-    ['7700012', 'Ibuprofeno 400 mg x 10 comp.', 'Ibuprofeno', 'Laboratorio Beta', 60, 24, 8.00, 'A-2'],
-    ['7700013', 'Ibuprofeno suspensión 100 mg/5 ml 90 ml', 'Ibuprofeno', 'Laboratorio Beta', 9, 14, 22.00, 'A-2'],
-    ['7700014', 'Amoxicilina 500 mg x 10 cáps.', 'Amoxicilina', 'Laboratorio Gamma', 35, 20, 18.00, 'B-1'],
-    ['7700015', 'Amoxicilina suspensión 250 mg/5 ml 60 ml', 'Amoxicilina', 'Laboratorio Gamma', 6, 1, 26.00, 'B-1'],
-    ['7700016', 'Loratadina 10 mg x 10 comp.', 'Loratadina', 'Laboratorio Delta', 40, 30, 9.50, 'B-3'],
-    ['7700017', 'Omeprazol 20 mg x 14 cáps.', 'Omeprazol', 'Laboratorio Alfa', 28, 16, 15.00, 'C-1'],
-    ['7700018', 'Diclofenaco gel 1 % 50 g', 'Diclofenaco', 'Laboratorio Beta', 12, 22, 24.00, 'C-2'],
-    ['7700019', 'Sales de rehidratación oral sobre', 'Electrolitos', 'Laboratorio Delta', 80, 26, 3.50, 'D-1'],
-    ['7700020', 'Vitamina C 1 g efervescente x 10', 'Ácido ascórbico', 'Laboratorio Gamma', 22, 12, 19.00, 'D-2'],
-    ['7700021', 'Jarabe para la tos adultos 120 ml', 'Dextrometorfano', 'Laboratorio Delta', 0, 15, 28.00, 'D-3'],
-    ['7700022', 'Jarabe expectorante infantil 100 ml', 'Ambroxol', 'Laboratorio Alfa', 11, 3, 21.00, 'D-3'],
-    ['7700023', 'Alcohol en gel 250 ml', 'Alcohol etílico', 'Laboratorio Beta', 30, 36, 12.00, 'E-1'],
-    ['7700024', 'Algodón hidrófilo 100 g', 'Insumo', 'Laboratorio Gamma', 25, 48, 7.50, 'E-2'],
-    ['7700025', 'Gasas estériles 10 x 10 cm x 10', 'Insumo', 'Laboratorio Gamma', 50, 40, 6.00, 'E-2'],
-    ['7700026', 'Termómetro digital', 'Insumo', 'Laboratorio Delta', 4, 60, 45.00, 'F-1'],
-    ['7700027', 'Suero fisiológico 0,9 % 500 ml', 'Cloruro de sodio', 'Laboratorio Beta', 18, 2, 16.00, 'F-2'],
-    ['7700028', 'Clorfenamina 4 mg x 20 comp.', 'Clorfenamina', 'Laboratorio Alfa', 33, 19, 6.50, 'B-3'],
-    ['7700029', 'Metformina 850 mg x 30 comp.', 'Metformina', 'Laboratorio Delta', 20, 21, 25.00, 'C-3'],
-    ['7700030', 'Losartán 50 mg x 30 comp.', 'Losartán', 'Laboratorio Gamma', 14, 17, 32.00, 'C-3'],
-    ['7700031', 'Crema humectante 200 g', 'Cosmético', 'Laboratorio Beta', 0, 28, 38.00, 'G-1'],
-  ];
-
-  // Farmacias clientes de ejemplo (ficticias), para las cotizaciones
-  const FARMACIAS = [
-    { id: 1, nombre: 'Farmacia Demo Norte', zona: 'Zona Norte', responsable: 'Regente demo 1' },
-    { id: 2, nombre: 'Farmacia Demo Sur', zona: 'Zona Sur', responsable: 'Regente demo 2' },
-    { id: 3, nombre: 'Farmacia Demo Centro', zona: 'Centro', responsable: 'Regente demo 3' },
-    { id: 4, nombre: 'Farmacia Demo Oeste', zona: 'Zona Oeste', responsable: 'Regente demo 4' },
-  ];
-
-  const hoy = new Date();
-  function mesesDesdeHoy(n) {
-    const d = new Date(hoy.getFullYear(), hoy.getMonth() + n, 1);
-    return String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
-  }
-  const productos = CATALOGO.map(([codigo, nombre, generico, lab, stock, venc, precio, ubicacion]) => ({
-    codigo, nombre, generico, lab, stock, precio, ubicacion,
-    costo: Math.round(precio * 0.72 * 100) / 100,
-    vencimiento: mesesDesdeHoy(venc),
-    vencePronto: venc <= 3,
-  }));
-  const porCodigo = new Map(productos.map(p => [p.codigo, p]));
-
-  // ---- Estado --------------------------------------------------------------
-  let modo = 'venta';            // 'venta' | 'cotizacion'
+  let modo = 'venta';
   const carrito = new Map();     // codigo -> { cant, precio } (en orden de ingreso)
   let ultimoAgregado = null;
   let resultados = [];
   let indiceSel = -1;
-  let numeroVenta = 0;
-  let numeroCotizacion = 0;
   let farmacia = null;
-  let ultimoTicket = null;
+  let ultimaVenta = null;
   let ultimaCotizacion = null;
 
-  const $ = id => document.getElementById(id);
   const el = {
     tbody: $('carrito-tbody'), count: $('carrito-count'), subtotal: $('carrito-subtotal'), total: $('carrito-total'),
     titulo: $('carrito-titulo'), totalSufijo: $('total-sufijo'),
@@ -75,44 +24,47 @@
     cajaCobro: $('caja-cobro'), cajaCot: $('caja-cotizacion'), btnCot: $('btn-registrar-cotizacion'),
     farmaciaInput: $('cotizacion_farmacia'), farmaciaDetalle: $('cotizacion_farmacia_detalle'),
     validez: $('cotizacion_validez'), comentario: $('cotizacion_comentario'),
-    modal: $('modal-ticket'), modalTitulo: $('modal-ticket-titulo'), ticket: $('ticket'),
     avisoTicket: $('aviso-ticket'), avisoCodigo: $('aviso-ticket-codigo'),
     avisoCot: $('aviso-cotizacion'), avisoCotCodigo: $('aviso-cotizacion-codigo'), atajoF4: $('atajo-f4'),
+    avisoTurno: $('aviso-sin-turno'), avisoTurnoTexto: $('aviso-sin-turno-texto'),
   };
 
-  // ---- Utilidades ------------------------------------------------------------
-  const moneda = n => 'Bs ' + n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; };
-  const r2 = n => Math.round(n * 100) / 100;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const sinAcentos = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const esCot = () => modo === 'cotizacion';
+  const prod = c => D.producto(c);
+  const totalCarrito = () => { let t = 0; carrito.forEach(l => { t += l.cant * l.precio; }); return r2(t); };
 
-  function alerta(icon, title, text) {
-    return Swal.fire({ icon, title, text, confirmButtonText: 'Aceptar', confirmButtonColor: '#3e8ed0' });
+  // Estado del turno para vender
+  function problemaTurno() {
+    const t = D.turnoAbierto();
+    if (!t) return 'sin';
+    if (D.turnoVencido(t)) return 'vencido';
+    return null;
   }
-  function toast(icon, title) {
-    Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer: 1800, timerProgressBar: true });
+  function pintarAvisoTurno() {
+    const p = problemaTurno();
+    el.avisoTurno.hidden = !p || esCot();
+    if (p === 'vencido') el.avisoTurnoTexto.textContent = 'Tu turno lleva más de ' + D.HORAS_MAX_TURNO + ' horas abierto. Ciérralo con el arqueo y abre uno nuevo para seguir vendiendo.';
+    else el.avisoTurnoTexto.textContent = 'Para registrar ventas primero abre un turno con el fondo de caja. Las cotizaciones sí se pueden hacer sin turno.';
+    $('btn-abrir-turno-pos').innerHTML = p === 'vencido'
+      ? '<i class="fas fa-calculator mr-1"></i> Ir al arqueo' : '<i class="fas fa-door-open mr-1"></i> Abrir turno';
   }
-
-  function totalCarrito() {
-    let t = 0;
-    carrito.forEach(l => { t += l.cant * l.precio; });
-    return r2(t);
-  }
+  $('btn-abrir-turno-pos').addEventListener('click', () => {
+    if (problemaTurno() === 'vencido') location.hash = '#/caja';
+    else D.abrirTurno().then(() => pintarAvisoTurno());
+  });
 
   // ---- Carrito ---------------------------------------------------------------
   function agregar(codigo, cantidad = 1) {
-    const p = porCodigo.get(codigo);
+    const p = prod(codigo);
     if (!p) { alerta('error', 'Producto no encontrado', 'No existe un producto con el código ' + codigo + '.'); return false; }
     const linea = carrito.get(codigo) || { cant: 0, precio: p.precio };
     const nueva = linea.cant + cantidad;
     if (!esCot()) {
-      // En venta solo se vende lo que hay en stock
+      if (D.estadoVencimiento(p.vencimiento) === 'vencido') { alerta('error', 'Producto vencido', p.nombre + ' venció en ' + p.vencimiento + '. No se puede vender: retíralo del estante.'); return false; }
       if (p.stock <= 0) { alerta('warning', 'Sin stock', p.nombre + ' no tiene stock en esta sucursal.'); return false; }
       if (nueva > p.stock) { alerta('warning', 'Stock insuficiente', 'Solo hay ' + p.stock + ' unidades de ' + p.nombre + '.'); return false; }
     }
-    carrito.delete(codigo);               // lo mueve al final, como el último ingresado
+    carrito.delete(codigo);
     carrito.set(codigo, { cant: nueva, precio: linea.precio });
     ultimoAgregado = codigo;
     pintarCarrito();
@@ -122,7 +74,7 @@
   }
 
   function actualizarCantidad(codigo, valor) {
-    const p = porCodigo.get(codigo);
+    const p = prod(codigo);
     const linea = carrito.get(codigo);
     const cant = Math.floor(num(valor));
     if (cant < 1) { alerta('warning', 'Cantidad no válida', 'La cantidad debe ser 1 o más.'); pintarCarrito(); return; }
@@ -133,23 +85,17 @@
   }
 
   function cambiarPrecio(codigo) {
-    const p = porCodigo.get(codigo);
+    const p = prod(codigo);
     const linea = carrito.get(codigo);
     Swal.fire({
       title: 'Cambiar precio',
       html: '<p class="mb-2"><b>' + esc(p.nombre) + '</b></p>' +
         '<p class="is-size-7 has-text-grey mb-2">Establecido: ' + p.precio.toFixed(2) + ' &nbsp;·&nbsp; Costo: ' + p.costo.toFixed(2) + '</p>' +
         '<p class="is-size-7 mb-0">Puedes cambiar el precio; el cambio queda registrado para Casa Matriz (Cambios de precio en preventa).</p>',
-      input: 'number',
-      inputValue: linea.precio.toFixed(2),
+      input: 'number', inputValue: linea.precio.toFixed(2),
       inputAttributes: { min: '0.01', step: '0.01', 'aria-label': 'Nuevo precio unitario' },
-      showCancelButton: true,
-      showDenyButton: true,
-      denyButtonText: 'Usar establecido',
-      confirmButtonText: 'Guardar precio',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#3e8ed0',
-      denyButtonColor: '#7a7a7a',
+      showCancelButton: true, showDenyButton: true, denyButtonText: 'Usar establecido',
+      confirmButtonText: 'Guardar precio', cancelButtonText: 'Cancelar', confirmButtonColor: '#3e8ed0', denyButtonColor: '#7a7a7a',
       inputValidator: v => (num(v) > 0 ? null : 'Ingresa un precio mayor a 0'),
     }).then(r => {
       if (r.isConfirmed) linea.precio = r2(num(r.value));
@@ -169,10 +115,7 @@
     if (!carrito.size) return;
     const hacer = () => { carrito.clear(); ultimoAgregado = null; pintarCarrito(); };
     if (!preguntar) { hacer(); return; }
-    Swal.fire({
-      icon: 'question', title: '¿Vaciar el carrito?', text: 'Se quitarán todos los productos.',
-      showCancelButton: true, confirmButtonText: 'Sí, vaciar', cancelButtonText: 'Cancelar', confirmButtonColor: '#f14668',
-    }).then(r => { if (r.isConfirmed) hacer(); });
+    D.confirmar('¿Vaciar el carrito?', 'Se quitarán todos los productos.', 'Sí, vaciar', '#f14668').then(ok => { if (ok) hacer(); });
   }
 
   function pintarCarrito() {
@@ -182,9 +125,10 @@
     } else {
       let i = 0, html = '';
       carrito.forEach((l, codigo) => {
-        const p = porCodigo.get(codigo);
+        const p = prod(codigo);
         const faltaStock = l.cant > p.stock;
         const precioDistinto = Math.abs(l.precio - p.precio) > 0.005;
+        const vencePronto = D.estadoVencimiento(p.vencimiento) !== 'ok';
         i++;
         html +=
           '<tr class="carrito-fila' + (codigo === ultimoAgregado ? ' is-ultima' : '') + '" data-codigo="' + codigo + '">' +
@@ -193,7 +137,7 @@
             ' <span class="tag is-warning is-light has-text-weight-bold" title="Ubicación en la sucursal"><i class="fas fa-map-marker-alt mr-1"></i>' + esc(p.ubicacion) + '</span>' +
             (faltaStock ? ' <span class="tag is-danger is-light has-text-weight-bold" title="La cantidad supera el stock de la sucursal">Sin stock suficiente</span>' : '') + '</td>' +
           '<td data-label="Stock" class="has-text-centered cf-mini' + (faltaStock ? ' has-text-danger has-text-weight-bold' : '') + '">' + p.stock + '</td>' +
-          '<td data-label="Venc." class="has-text-centered cf-mini' + (p.vencePronto ? ' has-text-danger has-text-weight-bold' : '') + '">' + p.vencimiento + '</td>' +
+          '<td data-label="Venc." class="has-text-centered cf-mini' + (vencePronto ? ' has-text-danger has-text-weight-bold' : '') + '">' + p.vencimiento + '</td>' +
           '<td data-label="Cant." class="cf-cant"><input class="input is-small qty-input" type="number" min="1"' + (esCot() ? '' : ' max="' + p.stock + '"') + ' value="' + l.cant + '" aria-label="Cantidad de ' + esc(p.nombre) + '"></td>' +
           '<td data-label="P. Unit" class="cf-precio has-text-weight-bold">' + moneda(l.precio) + '</td>' +
           '<td data-label="Subtotal" class="cf-subtotal">' + moneda(r2(l.cant * l.precio)) + '</td>' +
@@ -236,11 +180,9 @@
   });
 
   // ---- Búsqueda --------------------------------------------------------------
-  function textoAyuda() {
-    return esCot()
-      ? 'Modo cotización: se muestran todos los productos, tengan o no stock.'
-      : 'Escribe al menos 2 caracteres para buscar. Prueba con «para», «amox» o «jarabe».';
-  }
+  const textoAyuda = () => (esCot()
+    ? 'Modo cotización: se muestran todos los productos, tengan o no stock.'
+    : 'Escribe al menos 2 caracteres para buscar. Prueba con «para», «amox» o «jarabe».');
 
   function buscar() {
     const q = sinAcentos(el.buscar.value.trim());
@@ -253,8 +195,8 @@
       return;
     }
     const palabras = q.split(/\s+/);
-    resultados = productos.filter(p => {
-      if (!esCot() && p.stock <= 0) return false;   // en venta solo aparecen productos con stock
+    resultados = D.estado.productos.filter(p => {
+      if (!esCot() && p.stock <= 0) return false;
       const texto = sinAcentos(p.nombre + ' ' + p.generico + ' ' + p.lab + ' ' + p.codigo);
       return palabras.every(w => texto.includes(w));
     });
@@ -267,14 +209,16 @@
     }
     el.resultados.innerHTML = resultados.map((p, i) => {
       const sinStock = p.stock <= 0;
+      const ev = D.estadoVencimiento(p.vencimiento);
       return '<div class="search-result-item' + (sinStock ? ' sin-stock' : '') + '" role="option" data-i="' + i + '" data-codigo="' + p.codigo + '">' +
         '<span class="producto-icono" aria-hidden="true"><i class="fas fa-pills"></i></span>' +
         '<div class="resultado-info">' +
-          '<div class="resultado-nombre">' + esc(p.nombre) + (sinStock ? ' <span class="tag is-danger is-light" style="font-size:.65rem;">Sin stock</span>' : '') + '</div>' +
+          '<div class="resultado-nombre">' + esc(p.nombre) + (sinStock ? ' <span class="tag is-danger is-light" style="font-size:.65rem;">Sin stock</span>' : '') +
+            (ev === 'vencido' ? ' <span class="tag is-danger" style="font-size:.65rem;">Vencido</span>' : '') + '</div>' +
           '<div class="resultado-lab"><i class="fas fa-flask mr-1"></i>' + esc(p.lab) + ' · ' + esc(p.generico) + ' · Cód. ' + p.codigo + '</div>' +
           '<div class="resultado-tags">' +
             (sinStock ? '' : '<span class="tag is-link is-light"><i class="fas fa-boxes mr-1"></i>Stock: ' + p.stock + '</span>') +
-            '<span class="tag ' + (p.vencePronto ? 'is-danger' : 'is-light') + '" title="' + (p.vencePronto ? 'Vence en 3 meses o menos' : 'Vencimiento') + '"><i class="fas fa-calendar-alt mr-1"></i>' + p.vencimiento + '</span>' +
+            '<span class="tag ' + (ev !== 'ok' ? 'is-danger' : 'is-light') + '" title="' + (ev === 'vencido' ? 'Vencido' : ev === 'por-vencer' ? 'Vence en 3 meses o menos' : 'Vencimiento') + '"><i class="fas fa-calendar-alt mr-1"></i>' + p.vencimiento + '</span>' +
             '<span class="tag is-warning is-light" title="Ubicación en la sucursal"><i class="fas fa-map-marker-alt mr-1"></i>' + esc(p.ubicacion) + '</span>' +
           '</div>' +
         '</div>' +
@@ -317,7 +261,7 @@
   el.barcode.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarPorCodigo(); } });
   $('btn-agregar-codigo').addEventListener('click', agregarPorCodigo);
 
-  // ---- Cambio de modo (Venta / Cotización) ------------------------------------------
+  // ---- Cambio de modo ------------------------------------------------------------
   function cambiarModo(nuevo) {
     if (nuevo === modo) return;
     modo = nuevo;
@@ -333,10 +277,11 @@
     el.cajaCobro.hidden = esCot();
     el.cajaCot.hidden = !esCot();
     el.atajoF4.textContent = esCot() ? 'Guardar cotización' : 'Guardar venta';
+    pintarAvisoTurno();
     pintarCarrito();
     buscar();
     if (!esCot()) {
-      const exceden = [...carrito].filter(([c, l]) => l.cant > porCodigo.get(c).stock);
+      const exceden = [...carrito].filter(([c, l]) => l.cant > prod(c).stock);
       if (exceden.length) toast('warning', exceden.length + ' producto(s) superan el stock: ajústalos antes de cobrar');
     }
     el.buscar.focus();
@@ -344,7 +289,7 @@
   document.querySelectorAll('#venta-modo-switch .modo-btn').forEach(b =>
     b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
 
-  // ---- Cobro (modo venta) ----------------------------------------------------------
+  // ---- Cobro ---------------------------------------------------------------------
   function recalcularPago() {
     const total = totalCarrito();
     const tipo = el.tipoPago.value;
@@ -374,6 +319,19 @@
   function guardarVenta() {
     const total = totalCarrito();
     if (total <= 0) { alerta('info', 'Carrito vacío', 'Agrega al menos un producto antes de guardar la venta.'); return; }
+    const pt = problemaTurno();
+    if (pt) {
+      Swal.fire({
+        icon: 'warning', title: pt === 'vencido' ? 'Turno vencido' : 'No hay turno abierto',
+        text: pt === 'vencido' ? 'Cierra el turno con el arqueo y abre uno nuevo para seguir vendiendo.' : 'Abre un turno de caja para poder registrar la venta. El carrito se mantiene.',
+        showCancelButton: true, confirmButtonText: pt === 'vencido' ? 'Ir al arqueo' : 'Abrir turno', cancelButtonText: 'Cerrar', confirmButtonColor: '#3e8ed0',
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        if (pt === 'vencido') location.hash = '#/caja';
+        else D.abrirTurno().then(ok => { pintarAvisoTurno(); if (ok) toast('success', 'Turno abierto: ya puedes guardar la venta'); });
+      });
+      return;
+    }
     const tipo = el.tipoPago.value;
     let pagado = total, cambio = 0, qr = 0, efectivo = 0;
     if (tipo === 'Efectivo') {
@@ -388,20 +346,25 @@
       efectivo = r2(num(el.pagoEf.value));
       if (Math.abs(qr + efectivo - total) > 0.005) { alerta('warning', 'Pago mixto incompleto', 'QR + efectivo debe sumar ' + moneda(total) + '.'); return; }
     }
-    // Validación final de stock (en el sistema se hace dentro de una transacción con bloqueo)
     for (const [codigo, l] of carrito) {
-      const p = porCodigo.get(codigo);
+      const p = prod(codigo);
       if (l.cant > p.stock) { alerta('error', 'Stock insuficiente', p.nombre + ': hay ' + p.stock + ' unidades y el carrito tiene ' + l.cant + '.'); return; }
     }
-    numeroVenta++;
-    const codigoVenta = 'DEMO-' + String(numeroVenta).padStart(6, '0');
+    const turno = D.turnoAbierto();
+    const codigoVenta = D.siguiente('venta', 'NV-');
+    const fecha = D.ahora();
     const lineas = [];
     carrito.forEach((l, codigo) => {
-      const p = porCodigo.get(codigo);
-      p.stock -= l.cant;                    // descuenta stock
-      lineas.push({ nombre: p.nombre, cant: l.cant, precio: l.precio, total: r2(l.cant * l.precio) });
+      const p = prod(codigo);
+      lineas.push({ codigo, nombre: p.nombre, cant: l.cant, precio: l.precio, costo: p.costo });
+      D.movimiento(codigo, 'VENTA', codigoVenta, 0, l.cant, fecha);
     });
-    ultimoTicket = { codigo: codigoVenta, fecha: new Date(), lineas, total, tipo, pagado, cambio, qr, efectivo };
+    ultimaVenta = {
+      codigo: codigoVenta, fecha, turnoId: turno.id, usuario: 'Cajero demo', lineas, total, tipoPago: tipo,
+      efectivo, qr, pagado, cambio, estado: 'VALIDA', anulacion: null,
+    };
+    D.estado.ventas.push(ultimaVenta);
+    D.guardar();
 
     vaciar(false);
     el.abono.value = '0.00';
@@ -412,14 +375,14 @@
     el.avisoTicket.hidden = false;
     Swal.fire({
       icon: 'success', title: 'Venta registrada', html: 'Código <b>' + codigoVenta + '</b> · Total ' + moneda(total) +
-        (cambio > 0 ? '<br>Cambio: <b>' + moneda(cambio) + '</b>' : '') + '<br><small>El stock de los productos vendidos ya bajó.</small>',
+        (cambio > 0 ? '<br>Cambio: <b>' + moneda(cambio) + '</b>' : '') + '<br><small>El stock bajó y el movimiento quedó en el kardex.</small>',
       showCancelButton: true, confirmButtonText: '<i class="fas fa-receipt"></i> Ver ticket', cancelButtonText: 'Nueva venta',
       confirmButtonColor: '#3e8ed0',
-    }).then(r => { if (r.isConfirmed) verTicket(); else el.buscar.focus(); });
+    }).then(r => { if (r.isConfirmed) D.ticketVenta(ultimaVenta); else el.buscar.focus(); });
   }
   el.btnGuardar.addEventListener('click', guardarVenta);
 
-  // ---- Cotización ------------------------------------------------------------------
+  // ---- Cotización ----------------------------------------------------------------
   function pintarFarmacia() {
     el.farmaciaInput.value = farmacia ? farmacia.nombre : 'Sin farmacia asociada';
     el.farmaciaInput.style.fontStyle = farmacia ? 'normal' : 'italic';
@@ -428,21 +391,14 @@
 
   function elegirFarmacia() {
     const opciones = {};
-    FARMACIAS.forEach(f => { opciones[f.id] = f.nombre + ' (' + f.zona + ')'; });
+    D.FARMACIAS.forEach(f => { opciones[f.id] = f.nombre + ' (' + f.zona + ')'; });
     return Swal.fire({
-      title: 'Farmacia',
-      text: 'Elige la farmacia cliente de la cotización (farmacias de ejemplo).',
-      input: 'select',
-      inputOptions: opciones,
-      inputValue: farmacia ? String(farmacia.id) : '',
-      inputPlaceholder: '-- Selecciona --',
-      showCancelButton: true,
-      confirmButtonText: 'Asociar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#485fc7',
+      title: 'Farmacia', text: 'Elige la farmacia cliente de la cotización (farmacias de ejemplo).',
+      input: 'select', inputOptions: opciones, inputValue: farmacia ? String(farmacia.id) : '', inputPlaceholder: '-- Selecciona --',
+      showCancelButton: true, confirmButtonText: 'Asociar', cancelButtonText: 'Cancelar', confirmButtonColor: '#485fc7',
       inputValidator: v => (v ? null : 'Selecciona una farmacia'),
     }).then(r => {
-      if (r.isConfirmed) { farmacia = FARMACIAS.find(f => String(f.id) === r.value); pintarFarmacia(); }
+      if (r.isConfirmed) { farmacia = D.FARMACIAS.find(f => String(f.id) === r.value); pintarFarmacia(); }
       return r.isConfirmed;
     });
   }
@@ -459,20 +415,20 @@
     }
     let validez = Math.floor(num(el.validez.value));
     if (validez <= 0) validez = 7;
-    numeroCotizacion++;
-    const codigo = 'COT-' + String(numeroCotizacion).padStart(6, '0');
+    const codigo = D.siguiente('cotizacion', 'COT-');
     const lineas = [];
     let observados = 0;
     carrito.forEach((l, c) => {
-      const p = porCodigo.get(c);
+      const p = prod(c);
       if (Math.abs(l.precio - p.precio) > 0.005) observados++;
-      lineas.push({ nombre: p.nombre, cant: l.cant, precio: l.precio, total: r2(l.cant * l.precio), sinStock: l.cant > p.stock });
+      lineas.push({ codigo: c, nombre: p.nombre, cant: l.cant, precio: l.precio, total: r2(l.cant * l.precio), sinStock: l.cant > p.stock });
     });
     ultimaCotizacion = {
-      codigo, fecha: new Date(), farmacia, validez, comentario: el.comentario.value.trim(), lineas, total: totalCarrito(), observados,
+      codigo, fecha: D.ahora(), farmacia, validez, comentario: el.comentario.value.trim(), lineas, total: totalCarrito(), observados,
     };
+    D.estado.cotizaciones.push(ultimaCotizacion);
+    D.guardar();
 
-    // Igual que el sistema: se limpia el carrito y la pantalla vuelve al modo venta
     vaciar(false);
     farmacia = null;
     pintarFarmacia();
@@ -487,83 +443,17 @@
         (observados ? '<br><small>' + observados + ' línea(s) con precio distinto del establecido irían a <b>Documentos observados</b>.</small>' : ''),
       showCancelButton: true, confirmButtonText: '<i class="fas fa-file-pdf"></i> Ver cotización', cancelButtonText: 'Cerrar',
       confirmButtonColor: '#485fc7',
-    }).then(r => { if (r.isConfirmed) verCotizacion('carta'); });
+    }).then(r => { if (r.isConfirmed) D.documentoCotizacion(ultimaCotizacion, 'carta'); });
   }
   el.btnCot.addEventListener('click', guardarCotizacion);
 
-  // ---- Documentos (ticket de venta, ticket y PDF de cotización) -------------------------
-  function fechaTexto(f) {
-    return f.toLocaleDateString('es-BO') + ' ' + f.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
-  }
-  function abrirDocumento(titulo, html, carta) {
-    el.modalTitulo.innerHTML = titulo;
-    el.ticket.className = 'ticket' + (carta ? ' carta' : '');
-    el.ticket.innerHTML = html;
-    el.modal.querySelector('.modal-card').classList.toggle('es-carta', !!carta);
-    el.modal.classList.add('is-active');
-    $('btn-imprimir').focus();
-  }
-
-  function verTicket() {
-    const t = ultimoTicket;
-    if (!t) return;
-    abrirDocumento('<i class="fas fa-receipt mr-1"></i> Ticket de venta',
-      '<h4>FARMACIA DEMO</h4><p class="centro">Sistema de Ventas · Demostración<br>Sin valor fiscal</p><hr>' +
-      '<p>Nota: ' + t.codigo + '<br>Fecha: ' + fechaTexto(t.fecha) + '<br>Cliente: Público en general<br>Cajero: Cajero demo</p><hr>' +
-      '<table>' + t.lineas.map(l =>
-        '<tr><td colspan="2">' + esc(l.nombre) + '</td></tr><tr><td>&nbsp; ' + l.cant + ' x ' + l.precio.toFixed(2) + '</td><td class="num">' + l.total.toFixed(2) + '</td></tr>').join('') +
-      '</table><hr><table>' +
-      '<tr class="total"><td>TOTAL Bs</td><td class="num">' + t.total.toFixed(2) + '</td></tr>' +
-      '<tr><td>Pago</td><td class="num">' + t.tipo + '</td></tr>' +
-      (t.tipo === 'Efectivo' ? '<tr><td>Pagado</td><td class="num">' + t.pagado.toFixed(2) + '</td></tr><tr><td>Cambio</td><td class="num">' + t.cambio.toFixed(2) + '</td></tr>' : '') +
-      (t.tipo === 'Mixto' ? '<tr><td>QR</td><td class="num">' + t.qr.toFixed(2) + '</td></tr><tr><td>Efectivo</td><td class="num">' + t.efectivo.toFixed(2) + '</td></tr>' : '') +
-      '</table><hr><p class="centro">¡Gracias por su compra!</p>');
-  }
-
-  function verCotizacion(formato) {
-    const c = ultimaCotizacion;
-    if (!c) return;
-    const vence = new Date(c.fecha.getTime() + c.validez * 86400000).toLocaleDateString('es-BO');
-    if (formato === 'ticket') {
-      abrirDocumento('<i class="fas fa-receipt mr-1"></i> Ticket de cotización',
-        '<h4>FARMACIA DEMO</h4><p class="centro">COTIZACIÓN<br>No es una venta · Sin valor fiscal</p><hr>' +
-        '<p>Código: ' + c.codigo + '<br>Fecha: ' + fechaTexto(c.fecha) + '<br>Farmacia: ' + esc(c.farmacia.nombre) + '<br>Válida hasta: ' + vence + '</p><hr>' +
-        '<table>' + c.lineas.map(l =>
-          '<tr><td colspan="2">' + esc(l.nombre) + (l.sinStock ? ' *' : '') + '</td></tr><tr><td>&nbsp; ' + l.cant + ' x ' + l.precio.toFixed(2) + '</td><td class="num">' + l.total.toFixed(2) + '</td></tr>').join('') +
-        '</table><hr><table><tr class="total"><td>TOTAL Bs</td><td class="num">' + c.total.toFixed(2) + '</td></tr></table>' +
-        (c.lineas.some(l => l.sinStock) ? '<p>* Sin stock suficiente al cotizar.</p>' : '') +
-        (c.comentario ? '<hr><p>' + esc(c.comentario) + '</p>' : '') +
-        '<hr><p class="centro">Precios sujetos a disponibilidad.</p>');
-      return;
-    }
-    abrirDocumento('<i class="fas fa-file-pdf mr-1"></i> Cotización ' + c.codigo,
-      '<h4>FARMACIA DEMO · COTIZACIÓN ' + c.codigo + '</h4>' +
-      '<p class="centro" style="color:#666">Documento de demostración · No descuenta stock · Sin valor fiscal</p><hr>' +
-      '<div class="doc-meta">' +
-        '<div><b>Farmacia:</b> ' + esc(c.farmacia.nombre) + '</div><div><b>Fecha:</b> ' + fechaTexto(c.fecha) + '</div>' +
-        '<div><b>Zona:</b> ' + esc(c.farmacia.zona) + '</div><div><b>Válida hasta:</b> ' + vence + ' (' + c.validez + ' días)</div>' +
-        '<div><b>Atendido por:</b> Cajero demo</div><div><b>Sucursal:</b> Farmacia Demo</div>' +
-      '</div>' +
-      '<table class="doc-lineas"><thead><tr><th>#</th><th>Producto</th><th class="num">Cant.</th><th class="num">P. Unit</th><th class="num">Subtotal</th></tr></thead><tbody>' +
-      c.lineas.map((l, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(l.nombre) + (l.sinStock ? ' <small style="color:#c0392b">(sin stock suficiente)</small>' : '') + '</td>' +
-        '<td class="num">' + l.cant + '</td><td class="num">' + l.precio.toFixed(2) + '</td><td class="num">' + l.total.toFixed(2) + '</td></tr>').join('') +
-      '</tbody><tfoot><tr class="total"><td colspan="4" class="num"><b>TOTAL Bs</b></td><td class="num"><b>' + c.total.toFixed(2) + '</b></td></tr></tfoot></table>' +
-      (c.comentario ? '<p style="margin-top:10px"><b>Comentario:</b> ' + esc(c.comentario) + '</p>' : '') +
-      '<p style="margin-top:10px;color:#666">Precios sujetos a disponibilidad de stock al momento del pedido.</p>', true);
-  }
-  $('btn-cot-ticket').addEventListener('click', () => verCotizacion('ticket'));
-  $('btn-cot-pdf').addEventListener('click', () => verCotizacion('carta'));
-
-  function cerrarDocumento() { el.modal.classList.remove('is-active'); el.buscar.focus(); }
-  el.modal.addEventListener('click', e => { if (e.target.closest('[data-cerrar]')) cerrarDocumento(); });
-  $('btn-imprimir').addEventListener('click', () => window.print());
-  $('btn-ticket-reciente').addEventListener('click', verTicket);
+  $('btn-cot-ticket').addEventListener('click', () => { if (ultimaCotizacion) D.documentoCotizacion(ultimaCotizacion, 'ticket'); });
+  $('btn-cot-pdf').addEventListener('click', () => { if (ultimaCotizacion) D.documentoCotizacion(ultimaCotizacion, 'carta'); });
+  $('btn-ticket-reciente').addEventListener('click', () => { if (ultimaVenta) D.ticketVenta(ultimaVenta); });
   $('btn-vaciar').addEventListener('click', () => vaciar(true));
 
-  // ---- Atajos de teclado (los mismos del sistema) ---------------------------------
-  document.addEventListener('keydown', e => {
-    if (el.modal.classList.contains('is-active')) { if (e.key === 'Escape') cerrarDocumento(); return; }
-    if (Swal.isVisible()) return;
+  // Atajos de teclado (solo en la pantalla del punto de venta)
+  D.atajosPos = e => {
     const acciones = {
       F1: () => { el.buscar.focus(); el.buscar.select(); },
       F2: () => { if (!esCot()) elegirPago('Efectivo'); },
@@ -571,14 +461,36 @@
       F4: () => (esCot() ? guardarCotizacion() : guardarVenta()),
       F6: () => { el.barcode.focus(); el.barcode.select(); },
       F9: () => vaciar(true),
-      F12: verTicket,
+      F12: () => { if (ultimaVenta) D.ticketVenta(ultimaVenta); },
     };
     if (acciones[e.key]) { e.preventDefault(); acciones[e.key](); }
+  };
+
+  D.registrarVista('venta', {
+    titulo: 'Punto de venta',
+    mostrar() {
+      pintarAvisoTurno();
+      pintarCarrito();
+      buscar();
+      setTimeout(() => el.buscar.focus(), 0);
+    },
   });
 
-  // ---- Inicio ----------------------------------------------------------------------
+  // Carga una cotización guardada en el carrito: como venta (con los precios
+  // establecidos) o como nueva cotización (con sus mismos precios y farmacia)
+  D.cargarCotizacion = (c, destino) => {
+    carrito.clear();
+    c.lineas.forEach(l => {
+      const p = prod(l.codigo);
+      carrito.set(l.codigo, { cant: l.cant, precio: destino === 'venta' ? p.precio : l.precio });
+    });
+    ultimoAgregado = null;
+    if (destino !== 'venta') { farmacia = c.farmacia; pintarFarmacia(); }
+    if (modo !== destino) cambiarModo(destino); else pintarCarrito();
+    location.hash = '#/venta';
+  };
+
+  const hoy = new Date();
   $('venta_fecha').value = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   pintarFarmacia();
-  pintarCarrito();
-  buscar();
 })();

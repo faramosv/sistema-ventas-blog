@@ -3,35 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Punto de venta · Demo · Sistema de Ventas</title>
-<meta name="description" content="Demostración del punto de venta del sistema de ventas e inventario, con datos de ejemplo y sin base de datos.">
+<title>Demo · Sistema de Ventas e Inventario</title>
+<meta name="description" content="Demostración del sistema de ventas e inventario para farmacia: punto de venta, caja y arqueo, inventario físico, kardex y reportes, con datos de ejemplo y sin base de datos.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/bulma.min.css">
 <link rel="stylesheet" href="css/all.css">
 <link rel="stylesheet" href="css/sweetalert2.min.css">
-<link rel="stylesheet" href="demo.css?v=20261206e">
+<link rel="stylesheet" href="demo.css?v=20261206h">
 </head>
 <body>
 
 <header class="barra">
   <div class="barra-marca">
+    <button type="button" class="btn-menu" id="btn-menu" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu-lateral"><i class="fas fa-bars"></i></button>
     <img src="favicon.svg" width="28" height="28" alt="">
     <span>Sistema de Ventas</span>
   </div>
   <div class="barra-info">
     <span class="tag is-white is-light"><i class="fas fa-store mr-1"></i> Farmacia Demo</span>
-    <span class="tag is-success"><i class="fas fa-cash-register mr-1"></i> Turno abierto · Caja 1</span>
+    <a href="#/caja" class="tag is-success" id="barra-turno"><i class="fas fa-cash-register mr-1"></i> Turno abierto · Caja 1</a>
     <span class="barra-usuario"><i class="fas fa-user-circle mr-1"></i> Cajero demo</span>
   </div>
 </header>
 
 <div class="aviso-demo">
   <i class="fas fa-flask mr-1"></i>
-  <strong>Demostración sin base de datos.</strong> Los productos son de ejemplo y nada se guarda: al recargar la página todo vuelve al inicio.
+  <strong>Demostración sin base de datos.</strong> Los datos son de ejemplo y se guardan solo en este navegador.
+  <button type="button" class="button is-small is-warning is-light ml-2" id="btn-reiniciar"><i class="fas fa-undo mr-1"></i> Reiniciar demo</button>
   <a href="../">← Volver al sitio del proyecto</a>
 </div>
 
-<main class="pos-contenedor">
+<div class="app">
+<nav class="lateral" id="menu-lateral" aria-label="Menú principal">
+  <p class="lateral-titulo">Ventas</p>
+  <a href="#/venta" data-vista="venta"><i class="fas fa-cash-register fa-fw"></i> Punto de venta</a>
+  <a href="#/ventas" data-vista="ventas"><i class="fas fa-receipt fa-fw"></i> Ventas</a>
+  <a href="#/cotizaciones" data-vista="cotizaciones"><i class="fas fa-file-invoice fa-fw"></i> Cotizaciones</a>
+  <p class="lateral-titulo">Caja</p>
+  <a href="#/caja" data-vista="caja"><i class="fas fa-calculator fa-fw"></i> Turno y arqueo</a>
+  <p class="lateral-titulo">Inventario</p>
+  <a href="#/productos" data-vista="productos"><i class="fas fa-pills fa-fw"></i> Productos y stock</a>
+  <a href="#/inventario" data-vista="inventario"><i class="fas fa-clipboard-check fa-fw"></i> Inventario físico</a>
+  <a href="#/kardex" data-vista="kardex"><i class="fas fa-exchange-alt fa-fw"></i> Kardex</a>
+  <p class="lateral-titulo">Reportes</p>
+  <a href="#/reportes" data-vista="reportes"><i class="fas fa-chart-bar fa-fw"></i> Reporte general</a>
+</nav>
+
+<main class="contenido" id="contenido">
+<section class="vista pos-contenedor" id="vista-venta" aria-label="Punto de venta">
+
+  <div class="notification is-warning is-light aviso-turno" id="aviso-sin-turno" hidden>
+    <div>
+      <p class="has-text-weight-bold"><i class="fas fa-door-closed mr-1"></i> No tienes un turno de caja abierto</p>
+      <p class="is-size-7" id="aviso-sin-turno-texto">Para registrar ventas primero abre un turno con el fondo de caja. Las cotizaciones sí se pueden hacer sin turno.</p>
+    </div>
+    <button type="button" class="button is-info is-rounded" id="btn-abrir-turno-pos"><i class="fas fa-door-open mr-1"></i> Abrir turno</button>
+  </div>
 
   <div class="pos-superior">
     <div class="atajos-legend">
@@ -270,7 +297,17 @@
       </div>
     </div>
   </div>
+</section>
+
+<section class="vista" id="vista-ventas" aria-label="Ventas" hidden></section>
+<section class="vista" id="vista-cotizaciones" aria-label="Cotizaciones" hidden></section>
+<section class="vista" id="vista-caja" aria-label="Turno y arqueo" hidden></section>
+<section class="vista" id="vista-productos" aria-label="Productos y stock" hidden></section>
+<section class="vista" id="vista-inventario" aria-label="Inventario físico" hidden></section>
+<section class="vista" id="vista-kardex" aria-label="Kardex" hidden></section>
+<section class="vista" id="vista-reportes" aria-label="Reportes" hidden></section>
 </main>
+</div>
 
 <!-- Ticket -->
 <div class="modal" id="modal-ticket">
@@ -291,6 +328,13 @@
 </div>
 
 <script src="js/sweetalert2.all.min.js"></script>
-<script src="demo.js?v=20261206e"></script>
+<script src="js/comun.js?v=20261206h"></script>
+<script src="js/datos.js?v=20261206h"></script>
+<script src="js/pos.js?v=20261206h"></script>
+<script src="js/ventas.js?v=20261206h"></script>
+<script src="js/caja.js?v=20261206h"></script>
+<script src="js/inventario.js?v=20261206h"></script>
+<script src="js/reportes.js?v=20261206h"></script>
+<script src="js/inicio.js?v=20261206h"></script>
 </body>
 </html>
