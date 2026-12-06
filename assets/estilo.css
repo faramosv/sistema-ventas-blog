@@ -305,3 +305,21 @@ footer { text-align: center; color: var(--suave); font-size: .88rem; padding: 0 
   .nav, .figura-lupa, #visor, .volver, .saltar { display: none !important; }
   main > section { border: 0; box-shadow: none; }
 }
+
+/* Enlace a la demo */
+.nav a.nav-demo { background: #1d4f91; color: #fff; }
+.nav a.nav-demo:hover, .nav a.nav-demo:focus-visible { background: #163d70; }
+.demo-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--acento-2);
+}
+.demo-cta h3 { margin: 0 0 4px; }
+.demo-cta p { margin: 0; }

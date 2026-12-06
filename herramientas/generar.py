@@ -354,6 +354,7 @@ for c in capitulos:
     nav.append((c['id'], NAV_CORTO.get(c['id'], c['titulo'].strip().capitalize())))
 nav += [('avances', 'Avances'), ('equipo', 'Equipo'), ('documento', 'Documento')]
 nav_html = ''.join(f'<a href="#{i}">{esc(t)}</a>' for i, t in nav)
+nav_html += '<a class="nav-demo" href="demo/">Demo del punto de venta</a>'
 
 caps_html = []
 for c in capitulos:
@@ -369,7 +370,7 @@ n_figs = len(figuras)
 pdf_mb = os.path.getsize(PDF) / 1048576
 docx_mb = os.path.getsize(DOCX) / 1048576
 
-VERSION = '20261206'
+VERSION = '20261206b'
 pagina = f'''<!doctype html>
 <html lang="es">
 <head>
@@ -396,6 +397,10 @@ pagina = f'''<!doctype html>
   <div class="resumen">
     <div><h3>Problema</h3><p>Una distribuidora farmacéutica con Casa Matriz, tres farmacias y preventistas en ruta modificaba el mismo stock desde muchos procesos sin control único. Hubo descuentos de stock duplicados, ajustes de inventario aplicados dos veces, costos promedio en cero y diferencias de caja mal calculadas.</p></div>
     <div><h3>Propuesta</h3><p>Analizar y diseñar el sistema web VENTAS con los dos paradigmas de la materia, el <strong>estructurado</strong> (contexto, DFD, diccionario de datos, E-R, módulos) y el <strong>orientado a objetos</strong> (UML), para que todo movimiento de mercadería y dinero quede registrado, controlado y trazable.</p></div>
+  </div>
+  <div class="demo-cta">
+    <div><h3>Prueba el punto de venta</h3><p>Una versión de demostración de la pantalla de venta del sistema: busca productos, arma el carrito, cobra en efectivo, QR o mixto y mira el ticket. Usa productos de ejemplo y no se conecta a ninguna base de datos.</p></div>
+    <a class="boton" href="demo/">Abrir la demo</a>
   </div>
   <p class="aviso">Todos los diagramas se pueden abrir en una ventana a tamaño completo: haz clic en cualquier figura y usa el zoom, el arrastre o las flechas para recorrerlos.</p>
 </section>

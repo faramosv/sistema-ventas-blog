@@ -6,7 +6,7 @@
 <title>Análisis y diseño del sistema de ventas e inventario multisucursal</title>
 <meta name="description" content="Proyecto de Análisis y Diseño de Sistemas (UMSA): análisis estructurado y orientado a objetos de un sistema web de ventas e inventario para una distribuidora farmacéutica.">
 <link rel="icon" href="img/logo.png">
-<link rel="stylesheet" href="assets/estilo.css?v=20261206">
+<link rel="stylesheet" href="assets/estilo.css?v=20261206b">
 </head>
 <body id="top">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -16,7 +16,7 @@
   <h1>Análisis y diseño del sistema de ventas e inventario multisucursal</h1>
   <p class="materia">Análisis y Diseño de Sistemas · Docente: Miguel Cotaña Mier · La Paz, 2026</p>
 </header>
-<nav class="nav" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#diagramas">Diagramas</a><a href="#cap1">I. Generalidades</a><a href="#cap2">II. Estructurado</a><a href="#cap3">III. Orientado a objetos</a><a href="#cap4">IV. Validación</a><a href="#conclusiones">Conclusiones</a><a href="#bibliografia">Bibliografía</a><a href="#anexos">Anexos</a><a href="#avances">Avances</a><a href="#equipo">Equipo</a><a href="#documento">Documento</a></nav>
+<nav class="nav" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#diagramas">Diagramas</a><a href="#cap1">I. Generalidades</a><a href="#cap2">II. Estructurado</a><a href="#cap3">III. Orientado a objetos</a><a href="#cap4">IV. Validación</a><a href="#conclusiones">Conclusiones</a><a href="#bibliografia">Bibliografía</a><a href="#anexos">Anexos</a><a href="#avances">Avances</a><a href="#equipo">Equipo</a><a href="#documento">Documento</a><a class="nav-demo" href="demo/">Demo del punto de venta</a></nav>
 <main id="contenido">
 
 <section id="inicio" class="intro">
@@ -24,6 +24,10 @@
   <div class="resumen">
     <div><h3>Problema</h3><p>Una distribuidora farmacéutica con Casa Matriz, tres farmacias y preventistas en ruta modificaba el mismo stock desde muchos procesos sin control único. Hubo descuentos de stock duplicados, ajustes de inventario aplicados dos veces, costos promedio en cero y diferencias de caja mal calculadas.</p></div>
     <div><h3>Propuesta</h3><p>Analizar y diseñar el sistema web VENTAS con los dos paradigmas de la materia, el <strong>estructurado</strong> (contexto, DFD, diccionario de datos, E-R, módulos) y el <strong>orientado a objetos</strong> (UML), para que todo movimiento de mercadería y dinero quede registrado, controlado y trazable.</p></div>
+  </div>
+  <div class="demo-cta">
+    <div><h3>Prueba el punto de venta</h3><p>Una versión de demostración de la pantalla de venta del sistema: busca productos, arma el carrito, cobra en efectivo, QR o mixto y mira el ticket. Usa productos de ejemplo y no se conecta a ninguna base de datos.</p></div>
+    <a class="boton" href="demo/">Abrir la demo</a>
   </div>
   <p class="aviso">Todos los diagramas se pueden abrir en una ventana a tamaño completo: haz clic en cualquier figura y usa el zoom, el arrastre o las flechas para recorrerlos.</p>
 </section>
@@ -345,7 +349,7 @@ LIBERAR bloqueo</pre>
   <h2>Documento final</h2>
   <div class="descargas">
     <a class="boton" href="docs/informe-sistema-ventas.pdf" target="_blank" rel="noopener">Ver el informe en PDF <small>1.9 MB</small></a>
-    <a class="boton secundario" href="docs/informe-sistema-ventas.docx" download>Descargar en Word <small>3.4 MB</small></a>
+    <a class="boton secundario" href="docs/informe-sistema-ventas.docx" download>Descargar en Word <small>3.0 MB</small></a>
   </div>
 </section>
 </main>
@@ -398,6 +402,6 @@ LIBERAR bloqueo</pre>
 {n:21,src:"img/fig-21.png",w:2768,h:544,corto:"Despliegue",pie:"<strong>Figura 21.</strong> Diagrama de despliegue, según la configuración real de producción."},
 {n:22,src:"img/fig-22.png",w:552,h:1468,corto:"Capas de la arquitectura",pie:"<strong>Figura 22.</strong> Arquitectura en capas propuesta. La capa de dominio existe parcialmente (clases puras con pruebas); la propuesta es extenderla a todas las reglas de stock y dinero."}
 ];</script>
-<script src="assets/visor.js?v=20261206"></script>
+<script src="assets/visor.js?v=20261206b"></script>
 </body>
 </html>

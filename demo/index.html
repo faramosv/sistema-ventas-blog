@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punto de venta · Demo · Sistema de Ventas</title>
+<meta name="description" content="Demostración del punto de venta del sistema de ventas e inventario, con datos de ejemplo y sin base de datos.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/bulma.min.css">
+<link rel="stylesheet" href="css/all.css">
+<link rel="stylesheet" href="css/sweetalert2.min.css">
+<link rel="stylesheet" href="demo.css?v=20261206b">
+</head>
+<body>
+
+<header class="barra">
+  <div class="barra-marca">
+    <img src="favicon.svg" width="28" height="28" alt="">
+    <span>Sistema de Ventas</span>
+  </div>
+  <div class="barra-info">
+    <span class="tag is-white is-light"><i class="fas fa-store mr-1"></i> Farmacia Demo</span>
+    <span class="tag is-success"><i class="fas fa-cash-register mr-1"></i> Turno abierto · Caja 1</span>
+    <span class="barra-usuario"><i class="fas fa-user-circle mr-1"></i> Cajero demo</span>
+  </div>
+</header>
+
+<div class="aviso-demo">
+  <i class="fas fa-flask mr-1"></i>
+  <strong>Demostración sin base de datos.</strong> Los productos son de ejemplo y nada se guarda: al recargar la página todo vuelve al inicio.
+  <a href="../">← Volver al sitio del proyecto</a>
+</div>
+
+<main class="pos-contenedor">
+
+  <div class="atajos-legend">
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F1</span> Buscador</div>
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F2</span> Efectivo</div>
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F3</span> QR</div>
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F4</span> Guardar venta</div>
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F6</span> Código de barras</div>
+    <div class="atajos-legend-item"><span class="kbd-key-lg">F9</span> Vaciar carrito</div>
+  </div>
+
+  <div class="columns pos-layout">
+
+    <!-- Panel izquierdo: carrito y cobro -->
+    <div class="column is-5-desktop is-12-tablet pos-panel-izquierdo">
+
+      <div id="aviso-ticket" class="notification is-success is-light py-2 px-3 mb-2" hidden>
+        <button class="button is-success is-fullwidth is-small is-rounded" type="button" id="btn-ticket-reciente">
+          <i class="fas fa-receipt mr-1"></i> Ver ticket&nbsp;<span id="aviso-ticket-codigo"></span>
+        </button>
+      </div>
+
+      <div class="box p-0 mb-3">
+        <div class="caja-cabecera is-flex is-justify-content-space-between is-align-items-center">
+          <p class="has-text-white has-text-weight-bold is-size-7">
+            <i class="fas fa-shopping-cart mr-1"></i> Carrito
+            <span id="carrito-count" class="tag is-white is-light ml-2" hidden>0</span>
+          </p>
+          <div class="is-flex is-align-items-center">
+            <span class="kbd-key mr-2 kbd-claro" title="Vaciar carrito">F9</span>
+            <button type="button" class="button is-danger is-small is-light" id="btn-vaciar" title="Vaciar carrito">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div id="carrito-scroll">
+          <table id="carrito-tabla" class="table is-fullwidth is-narrow is-size-7 mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Producto</th>
+                <th class="has-text-centered">Stock</th>
+                <th class="has-text-centered">Venc.</th>
+                <th>Cant</th>
+                <th>P.Unit</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="carrito-tbody"></tbody>
+          </table>
+        </div>
+        <div class="px-3 py-2 carrito-totales">
+          <div class="is-flex is-justify-content-space-between is-size-7">
+            <span>Subtotal:</span>
+            <strong id="carrito-subtotal">Bs 0,00</strong>
+          </div>
+          <div class="is-flex is-justify-content-space-between total-pagar">
+            <span class="has-text-weight-bold">Total a pagar:</span>
+            <strong class="has-text-info" id="carrito-total">Bs 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="box p-0" id="caja-cobro">
+        <div class="caja-cabecera">
+          <p class="has-text-white has-text-weight-bold is-size-7"><i class="fas fa-cash-register mr-1"></i> Cobro</p>
+        </div>
+        <div class="p-3">
+          <div class="columns is-mobile is-gapless mb-2">
+            <div class="column pr-1">
+              <label class="label is-small" for="venta_fecha">Fecha</label>
+              <input class="input is-small" type="date" id="venta_fecha" readonly>
+            </div>
+            <div class="column pl-1">
+              <label class="label is-small" for="venta_cliente">Cliente</label>
+              <input class="input is-small" type="text" id="venta_cliente" value="Público en general" readonly>
+            </div>
+          </div>
+
+          <div class="columns is-mobile is-gapless mb-2">
+            <div class="column pr-1">
+              <div class="kbd-label-row">
+                <label class="label is-small mb-0" for="venta_tipo_pago">Tipo de pago</label>
+                <span class="kbd-text"><span class="kbd-key">F2</span> Efvo &nbsp; <span class="kbd-key">F3</span> QR</span>
+              </div>
+              <div class="select is-small is-fullwidth">
+                <select id="venta_tipo_pago">
+                  <option value="Efectivo" selected>Efectivo</option>
+                  <option value="QR">QR</option>
+                  <option value="Mixto">Mixto (QR + efectivo)</option>
+                </select>
+              </div>
+            </div>
+            <div class="column pl-1" id="col-pagado">
+              <label class="label is-small" for="venta_abono">Pagado</label>
+              <input class="input is-small" type="text" id="venta_abono" value="0.00" inputmode="decimal" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="mb-3" id="row-cambio">
+            <label class="label is-small" for="venta_cambio">Cambio</label>
+            <input class="input is-small" type="text" id="venta_cambio" value="0.00" readonly>
+          </div>
+
+          <div id="pago-mixto-box" class="notification is-light py-2 px-3 mb-3" hidden>
+            <p class="is-size-7 has-text-weight-semibold mb-2 mixto-titulo">
+              <i class="fas fa-code-branch mr-1"></i> Reparte el total entre QR y efectivo
+            </p>
+            <div class="columns is-mobile is-gapless mb-1">
+              <div class="column pr-1">
+                <label class="label is-small mb-0" for="venta_pago_qr"><i class="fas fa-qrcode mr-1"></i>Parte QR</label>
+                <input class="input is-small" type="text" id="venta_pago_qr" value="0.00" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="column pl-1">
+                <label class="label is-small mb-0" for="venta_pago_efectivo"><i class="fas fa-money-bill-wave mr-1"></i>Parte efectivo</label>
+                <input class="input is-small" type="text" id="venta_pago_efectivo" value="0.00" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <p class="help mb-0">Escribe una parte y la otra se completa sola.</p>
+          </div>
+
+          <button type="button" id="btn-registrar-venta" class="button is-info is-fullwidth is-rounded" disabled>
+            <i class="far fa-save mr-1"></i> Guardar venta &nbsp;
+            <span class="tag is-white is-light" id="btn-venta-monto">Bs 0</span>
+            &nbsp;<span class="kbd-key kbd-claro">F4</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho: búsqueda -->
+    <div class="column pos-panel-derecho">
+      <div class="box mb-3">
+        <div class="kbd-label-row">
+          <label class="kbd-text" for="sale-barcode-input"><i class="fas fa-barcode mr-1"></i>Buscar por código</label>
+          <span class="kbd-key">F6</span>
+        </div>
+        <div class="field has-addons mb-2">
+          <div class="control has-icons-left is-expanded">
+            <input class="input" id="sale-barcode-input" type="text" autocomplete="off"
+                   placeholder="Código de barras: escribe y presiona Enter (ej. 7700010)">
+            <span class="icon is-left"><i class="fas fa-barcode"></i></span>
+          </div>
+          <div class="control">
+            <button class="button is-info" type="button" id="btn-agregar-codigo">
+              <i class="fas fa-plus mr-1"></i> Agregar
+            </button>
+          </div>
+        </div>
+        <div class="kbd-label-row">
+          <label class="kbd-text" for="input_codigo"><i class="fas fa-search mr-1"></i>Buscar por nombre</label>
+          <span class="kbd-key">F1</span>
+        </div>
+        <div class="field has-addons">
+          <div class="control has-icons-left is-expanded">
+            <input class="input" id="input_codigo" type="text" autocomplete="off" autofocus
+                   placeholder="Buscar por nombre, laboratorio, genérico...">
+            <span class="icon is-left"><i class="fas fa-search"></i></span>
+          </div>
+          <div class="control">
+            <button type="button" class="button is-light" id="btn-limpiar-busqueda" title="Limpiar">
+              <span class="icon"><i class="fas fa-times"></i></span>
+            </button>
+          </div>
+        </div>
+        <p id="search-hint" class="help has-text-grey mt-1">Escribe al menos 2 caracteres para buscar. Prueba con «para», «amox» o «jarabe».</p>
+      </div>
+
+      <div class="box p-0 resultados-caja">
+        <div class="caja-cabecera">
+          <p class="has-text-white has-text-weight-bold is-size-7"><i class="fas fa-list-ul mr-1"></i> Productos encontrados</p>
+        </div>
+        <div id="search-results" role="listbox" aria-label="Productos encontrados">
+          <div class="has-text-centered has-text-grey py-5">
+            <i class="fas fa-pills fa-2x mb-2"></i>
+            <p class="is-size-7">Escribe un nombre o escanea un código</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Ticket -->
+<div class="modal" id="modal-ticket">
+  <div class="modal-background" data-cerrar></div>
+  <div class="modal-card ticket-modal">
+    <header class="modal-card-head">
+      <p class="modal-card-title is-size-6"><i class="fas fa-receipt mr-1"></i> Ticket de venta</p>
+      <button class="delete" aria-label="Cerrar" data-cerrar></button>
+    </header>
+    <section class="modal-card-body">
+      <div class="ticket" id="ticket"></div>
+    </section>
+    <footer class="modal-card-foot is-justify-content-flex-end">
+      <button class="button is-small" data-cerrar>Cerrar</button>
+      <button class="button is-info is-small" id="btn-imprimir"><i class="fas fa-print mr-1"></i> Imprimir</button>
+    </footer>
+  </div>
+</div>
+
+<script src="js/sweetalert2.all.min.js"></script>
+<script src="demo.js?v=20261206b"></script>
+</body>
+</html>
