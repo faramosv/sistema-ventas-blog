@@ -34,18 +34,21 @@ body { background: #f4f6f9; min-height: 100vh; }
 .pos-layout { margin: 0; align-items: flex-start; }
 .pos-panel-izquierdo, .pos-panel-derecho { padding: .8rem; }
 @media (min-width: 1024px) {
-  .pos-panel-izquierdo { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+  .pos-panel-izquierdo { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; scrollbar-gutter: stable; }
 }
 
 .caja-cabecera { background: var(--info); padding: .5rem .75rem; border-radius: 6px 6px 0 0; }
 .carrito-totales { border-top: 1px solid #eee; }
 .total-pagar { font-size: .95rem; }
+#caja-carrito { container: carrito / inline-size; }
 #carrito-scroll { overflow-x: auto; max-height: 38vh; overflow-y: auto; }
 #carrito-tabla th { white-space: nowrap; }
 #carrito-tabla td { vertical-align: middle; }
 #carrito-tabla td.cf-mini, #carrito-tabla td.cf-precio, #carrito-tabla td.cf-subtotal { white-space: nowrap; }
 .carrito-fila.is-ultima { background: #eff5fb; }
-.qty-input { width: 64px !important; text-align: center; }
+.qty-input { width: 52px !important; text-align: center; padding-left: 4px; padding-right: 4px; }
+#carrito-tabla td.cf-nombre .tag { white-space: normal; height: auto; min-height: 2em; }
+#carrito-tabla td.cf-acciones .button { padding-left: .6em; padding-right: .6em; position: relative; }
 .mixto-titulo { color: #7d3c98; }
 #pago-mixto-box { border: 1px solid #d9c9ec; }
 .cabecera-cotizacion { background: #485fc7; }
@@ -61,7 +64,12 @@ body { background: #f4f6f9; min-height: 100vh; }
 #venta-modo-switch .modo-btn.is-active-cotizacion { background: #485fc7; color: #fff; }
 body.modo-cotizacion .solo-venta { display: none; }
 body.modo-cotizacion .caja-cabecera:not(.cabecera-cotizacion) { background: #485fc7; }
-.tag-precio-obs { margin-left: 2px; }
+.tag-precio-obs {
+  position: absolute; top: -6px; right: -6px;
+  min-width: 16px; height: 16px !important; padding: 0 4px !important;
+  border-radius: 999px; font-size: .68rem !important; line-height: 16px;
+  background: #ffdd57 !important; color: #4a3b00 !important; box-shadow: 0 0 0 2px #fff;
+}
 
 /* Cotización en tamaño carta */
 .ticket.carta { width: 100%; font: 13px/1.45 system-ui, sans-serif; padding: 16px; }
@@ -175,6 +183,13 @@ body.modo-cotizacion .caja-cabecera:not(.cabecera-cotizacion) { background: #485
   #venta-modo-switch .modo-btn { padding: 6px 12px; font-size: .72rem; }
   .atajos-legend-item { font-size: .76rem; gap: 5px; }
   .kbd-key-lg { font-size: .76rem; padding: 2px 6px; }
+  #caja-cobro .columns.is-mobile { flex-direction: column; }
+  #caja-cobro .columns.is-mobile > .column { width: 100%; padding: 0 !important; margin-bottom: 6px; }
+}
+
+/* Carrito en tarjetas cuando su caja es angosta (igual que el sistema en el celular).
+   Depende del ancho del carrito, no de la pantalla, para no desbordarse nunca. */
+@container carrito (max-width: 530px) {
   #carrito-scroll { max-height: none; }
   #carrito-tabla thead { display: none; }
   #carrito-tabla, #carrito-tabla tbody { display: block; width: 100%; }
@@ -208,8 +223,8 @@ body.modo-cotizacion .caja-cabecera:not(.cabecera-cotizacion) { background: #485
   #carrito-tbody td.cf-acciones .buttons .button { flex: 1 1 0; min-height: 2.4rem; }
   #carrito-tbody tr.carrito-vacio { display: block; }
   #carrito-tbody tr.carrito-vacio td { text-align: center; }
-  #caja-cobro .columns.is-mobile { flex-direction: column; }
-  #caja-cobro .columns.is-mobile > .column { width: 100%; padding: 0 !important; margin-bottom: 6px; }
+  #carrito-tbody td.cf-acciones .buttons { gap: 6px !important; }
+  #carrito-tbody .qty-input { width: 72px !important; min-height: 2.3rem; }
 }
 
 @media print {
