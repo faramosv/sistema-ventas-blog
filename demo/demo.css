@@ -48,6 +48,28 @@ body { background: #f4f6f9; min-height: 100vh; }
 .qty-input { width: 64px !important; text-align: center; }
 .mixto-titulo { color: #7d3c98; }
 #pago-mixto-box { border: 1px solid #d9c9ec; }
+.cabecera-cotizacion { background: #485fc7; }
+
+/* Interruptor de modo (igual al del sistema) */
+.pos-superior { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 0 .8rem 4px; }
+.pos-superior .atajos-legend { margin: 0; flex: 1 1 auto; }
+#venta-modo-switch { display: flex; background: #fff; border: 1px solid #dbdbdb; border-radius: 999px; padding: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.10); }
+#venta-modo-switch .modo-btn { border: none; background: transparent; padding: 7px 16px; font-size: .8rem; font-weight: 700; border-radius: 999px; cursor: pointer; color: #8a8a8a; transition: all .15s ease; white-space: nowrap; }
+#venta-modo-switch .modo-btn:hover { color: #4a4a4a; }
+#venta-modo-switch .modo-btn:focus-visible { outline: 2px solid #485fc7; outline-offset: 1px; }
+#venta-modo-switch .modo-btn.is-active-venta { background: #3298dc; color: #fff; }
+#venta-modo-switch .modo-btn.is-active-cotizacion { background: #485fc7; color: #fff; }
+body.modo-cotizacion .solo-venta { display: none; }
+body.modo-cotizacion .caja-cabecera:not(.cabecera-cotizacion) { background: #485fc7; }
+.tag-precio-obs { margin-left: 2px; }
+
+/* Cotización en tamaño carta */
+.ticket.carta { width: 100%; font: 13px/1.45 system-ui, sans-serif; padding: 16px; }
+.carta h4 { font-size: 16px; }
+.carta .doc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 8px 0; }
+.carta table.doc-lineas th, .carta table.doc-lineas td { border-bottom: 1px solid #ddd; padding: 4px 6px; text-align: left; }
+.carta table.doc-lineas .num { text-align: right; }
+.ticket-modal.es-carta { max-width: 720px; width: calc(100% - 24px); }
 
 /* Resultados de búsqueda */
 .resultados-caja { position: relative; }
@@ -148,7 +170,9 @@ body { background: #f4f6f9; min-height: 100vh; }
 /* Celular: el carrito pasa a tarjetas, como en el sistema */
 @media (max-width: 768px) {
   .pos-panel-izquierdo, .pos-panel-derecho { padding: .5rem; }
-  .atajos-legend { gap: 6px 10px; padding: 8px 10px; margin: 0 .5rem 4px; }
+  .pos-superior { margin: 0 .5rem 4px; }
+  .atajos-legend { gap: 6px 10px; padding: 8px 10px; }
+  #venta-modo-switch .modo-btn { padding: 6px 12px; font-size: .72rem; }
   .atajos-legend-item { font-size: .76rem; gap: 5px; }
   .kbd-key-lg { font-size: .76rem; padding: 2px 6px; }
   #carrito-scroll { max-height: none; }

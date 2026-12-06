@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/bulma.min.css">
 <link rel="stylesheet" href="css/all.css">
 <link rel="stylesheet" href="css/sweetalert2.min.css">
-<link rel="stylesheet" href="demo.css?v=20261206b">
+<link rel="stylesheet" href="demo.css?v=20261206c">
 </head>
 <body>
 
@@ -33,13 +33,23 @@
 
 <main class="pos-contenedor">
 
-  <div class="atajos-legend">
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F1</span> Buscador</div>
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F2</span> Efectivo</div>
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F3</span> QR</div>
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F4</span> Guardar venta</div>
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F6</span> Código de barras</div>
-    <div class="atajos-legend-item"><span class="kbd-key-lg">F9</span> Vaciar carrito</div>
+  <div class="pos-superior">
+    <div class="atajos-legend">
+      <div class="atajos-legend-item"><span class="kbd-key-lg">F1</span> Buscador</div>
+      <div class="atajos-legend-item solo-venta"><span class="kbd-key-lg">F2</span> Efectivo</div>
+      <div class="atajos-legend-item solo-venta"><span class="kbd-key-lg">F3</span> QR</div>
+      <div class="atajos-legend-item"><span class="kbd-key-lg">F4</span> <span id="atajo-f4">Guardar venta</span></div>
+      <div class="atajos-legend-item"><span class="kbd-key-lg">F6</span> Código de barras</div>
+      <div class="atajos-legend-item"><span class="kbd-key-lg">F9</span> Vaciar carrito</div>
+    </div>
+    <div id="venta-modo-switch" role="group" aria-label="Modo de la pantalla">
+      <button type="button" class="modo-btn is-active-venta" data-modo="venta" aria-pressed="true" title="Modo venta normal">
+        <i class="fas fa-cash-register mr-1"></i> Venta
+      </button>
+      <button type="button" class="modo-btn" data-modo="cotizacion" aria-pressed="false" title="Modo cotización (no descuenta stock ni requiere pago)">
+        <i class="fas fa-file-invoice mr-1"></i> Cotización
+      </button>
+    </div>
   </div>
 
   <div class="columns pos-layout">
@@ -53,10 +63,20 @@
         </button>
       </div>
 
+      <div id="aviso-cotizacion" class="notification is-link is-light py-2 px-3 mb-2" hidden>
+        <p class="is-size-7 has-text-weight-bold mb-2">
+          <i class="fas fa-check-circle mr-1"></i> Cotización <span id="aviso-cotizacion-codigo"></span> guardada
+        </p>
+        <div class="buttons are-small">
+          <button type="button" class="button is-link is-small is-rounded" id="btn-cot-ticket"><i class="fas fa-receipt mr-1"></i> Ticket</button>
+          <button type="button" class="button is-link is-outlined is-small is-rounded" id="btn-cot-pdf"><i class="fas fa-file-pdf mr-1"></i> PDF</button>
+        </div>
+      </div>
+
       <div class="box p-0 mb-3">
         <div class="caja-cabecera is-flex is-justify-content-space-between is-align-items-center">
           <p class="has-text-white has-text-weight-bold is-size-7">
-            <i class="fas fa-shopping-cart mr-1"></i> Carrito
+            <i class="fas fa-shopping-cart mr-1"></i> <span id="carrito-titulo">Carrito</span>
             <span id="carrito-count" class="tag is-white is-light ml-2" hidden>0</span>
           </p>
           <div class="is-flex is-align-items-center">
@@ -89,7 +109,7 @@
             <strong id="carrito-subtotal">Bs 0,00</strong>
           </div>
           <div class="is-flex is-justify-content-space-between total-pagar">
-            <span class="has-text-weight-bold">Total a pagar:</span>
+            <span class="has-text-weight-bold">Total<span id="total-sufijo"> a pagar</span>:</span>
             <strong class="has-text-info" id="carrito-total">Bs 0,00</strong>
           </div>
         </div>
@@ -160,6 +180,43 @@
           </button>
         </div>
       </div>
+
+      <div class="box p-0" id="caja-cotizacion" hidden>
+        <div class="caja-cabecera cabecera-cotizacion">
+          <p class="has-text-white has-text-weight-bold is-size-7"><i class="fas fa-file-invoice mr-1"></i> Datos de la cotización</p>
+        </div>
+        <div class="p-3">
+          <div class="mb-2">
+            <label class="label is-small" for="btn-elegir-farmacia">Farmacia <small class="has-text-danger">(obligatoria)</small></label>
+            <div class="field has-addons mb-0">
+              <div class="control is-expanded">
+                <input class="input is-small" type="text" id="cotizacion_farmacia" readonly value="Sin farmacia asociada" aria-label="Farmacia asociada">
+              </div>
+              <div class="control">
+                <button type="button" class="button is-link is-small" id="btn-elegir-farmacia" title="Elegir farmacia">
+                  <i class="fas fa-clinic-medical"></i>
+                </button>
+              </div>
+            </div>
+            <p class="help has-text-grey" id="cotizacion_farmacia_detalle"></p>
+          </div>
+
+          <div class="mb-2">
+            <label class="label is-small" for="cotizacion_validez">Validez (días)</label>
+            <input class="input is-small" type="number" id="cotizacion_validez" value="7" min="1" max="90">
+          </div>
+
+          <div class="mb-3">
+            <label class="label is-small" for="cotizacion_comentario">Comentario <small class="has-text-grey">(opcional)</small></label>
+            <textarea class="textarea is-small" id="cotizacion_comentario" rows="2" maxlength="300" placeholder="Notas para el cliente..."></textarea>
+          </div>
+
+          <button type="button" id="btn-registrar-cotizacion" class="button is-link is-fullwidth is-rounded" disabled>
+            <i class="far fa-save mr-1"></i> Guardar cotización &nbsp;<span class="kbd-key kbd-claro">F4</span>
+          </button>
+          <p class="help has-text-centered mt-2">No afecta el stock del sistema.</p>
+        </div>
+      </div>
     </div>
 
     <!-- Panel derecho: búsqueda -->
@@ -220,7 +277,7 @@
   <div class="modal-background" data-cerrar></div>
   <div class="modal-card ticket-modal">
     <header class="modal-card-head">
-      <p class="modal-card-title is-size-6"><i class="fas fa-receipt mr-1"></i> Ticket de venta</p>
+      <p class="modal-card-title is-size-6" id="modal-ticket-titulo">Ticket de venta</p>
       <button class="delete" aria-label="Cerrar" data-cerrar></button>
     </header>
     <section class="modal-card-body">
@@ -234,6 +291,6 @@
 </div>
 
 <script src="js/sweetalert2.all.min.js"></script>
-<script src="demo.js?v=20261206b"></script>
+<script src="demo.js?v=20261206c"></script>
 </body>
 </html>
